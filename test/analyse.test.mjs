@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { imageDePage, lienImage, abreger, classer, cleLien, jourLocal, langue, lire, lireDate, lireFlux, soigner, texte } from '../analyse.mjs';
+import { imageDePage, lienImage, abreger, classer, cleLien, diagnostiquer, jourLocal, langue, lire, lireDate, lireFlux, soigner, texte } from '../analyse.mjs';
 
 const iso = d => new Date(d.ts).toISOString();
 
@@ -101,4 +101,17 @@ test('thèmes : « j’ai » n’est pas de l’IA, « AI » en capitales si', (
 test('attribut : data-width n’est pas width', () => {
   const [a] = lireFlux('<item><title>T</title><link>https://x.fr/a</link><description>&lt;img data-width="10" src="/g.jpg"&gt;</description></item>', 'https://x.fr/');
   assert.equal(a.image, 'https://x.fr/g.jpg');
+});
+
+test('source sans article : un blocage anti-robot n’est pas un changement de format', () => {
+  const imperva = '<html style="height:100%"><head><META NAME="ROBOTS" CONTENT="NOINDEX, NOFOLLOW"><script src="/_Incapsula_Resource?SWJIYLWA=1"></script></head><body></body></html>';
+  const cloudflare = '<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head><body></body></html>';
+  for (const page of [imperva, cloudflare]) {
+    assert.deepEqual(lireFlux(page, 'https://x.fr/'), []);
+    assert.match(diagnostiquer(undefined, page), /contrôle anti-robot/);
+  }
+  assert.match(diagnostiquer('ispf', cloudflare), /contrôle anti-robot/);
+  assert.match(diagnostiquer(undefined, '<!-- a -->\n<!doctype html><html><body>Accueil</body></html>'), /page web au lieu de son flux/);
+  assert.equal(diagnostiquer('ispf', '<!doctype html><html><body><script src="recaptcha.js"></script></body></html>'), null); // site refait : message habituel
+  assert.equal(diagnostiquer(undefined, '<?xml version="1.0"?><rss><channel></channel></rss>'), null); // flux vide
 });

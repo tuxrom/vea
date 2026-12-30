@@ -209,6 +209,15 @@ const PAGES = {
 
 export const lire = (type, contenu, base) => type ? PAGES[type](contenu, base) : lireFlux(contenu, base);
 
+const ANTI_ROBOT = /_incapsula_|incapsula incident|(?<!re)captcha|just a moment|_cf_chl|datadome|access denied|you are (a )?human|vérification de sécurité|enable javascript/i;
+/** Pourquoi une réponse sans article n'en contient pas : contrôle anti-robot, page web à la place du flux, ou null si on ne sait pas. */
+export function diagnostiquer(type, contenu) {
+  const debut = contenu.slice(0, 5000).replace(/<!--[\s\S]*?-->|<\?xml[^>]*>/g, '').trimStart();
+  if (!/^<(!doctype html|html|head)\b/i.test(debut)) return null;
+  if (ANTI_ROBOT.test(contenu.slice(0, 50_000))) return 'le site bloque la lecture depuis cet ordinateur ou ce serveur (contrôle anti-robot)';
+  return type ? null : 'le site envoie une page web au lieu de son flux (blocage, ou adresse du flux changée)';
+}
+
 // ---------------------------------------------------------------- mise au propre
 
 const compter = (s, re) => (s.match(re) ?? []).length;

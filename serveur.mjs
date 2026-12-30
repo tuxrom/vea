@@ -8,7 +8,7 @@ import { lookup } from 'node:dns/promises';
 import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { adressePrivee } from './reseau.mjs';
-import { classer, cleLien, FUSEAU, imageDePage, jourLocal, langue, lire, lireDate, soigner, THEMES } from './analyse.mjs';
+import { classer, cleLien, diagnostiquer, FUSEAU, imageDePage, jourLocal, langue, lire, lireDate, soigner, THEMES } from './analyse.mjs';
 
 // Réseau d'entreprise filtré (Zscaler…) : son certificat est connu de Windows, pas de Node.
 // On ajoute donc les certificats du système ; la vérification reste active.
@@ -145,7 +145,10 @@ async function lireSource(s) {
   const urls = [s.url].flat().map(u => u.replace('{annee}', annee).replace('{annee-1}', annee - 1));
   const lus = await Promise.allSettled(urls.map(async u => {
     const { contenu, base } = await telecharger(u);
-    return lire(s.type, contenu, base);
+    const trouves = lire(s.type, contenu, base);
+    const blocage = !trouves.length && diagnostiquer(s.type, contenu);
+    if (blocage) throw new Error(blocage);
+    return trouves;
   }));
   const echec = lus.find(l => l.status === 'rejected');
   if (lus.every(l => l.status === 'rejected')) throw echec.reason;
@@ -165,7 +168,7 @@ async function lireSource(s) {
       ...soigner(a), langue: langue(`${a.titre} ${a.resume}`), lien: a.lien, image: a.image, ts, jourSeul: d.jourSeul });
   }
   // Un flux vide est presque toujours une page qui a changé : on le signale au lieu de se taire.
-  if (!valides.length) throw new Error('aucun article lisible (le format du site a peut-être changé)');
+  if (!valides.length) throw echec?.reason ?? new Error('aucun article lisible (le format du site a peut-être changé)');
   return valides.filter(Boolean).sort((x, y) => y.ts - x.ts).slice(0, MAX_PAR_SOURCE);
 }
 
