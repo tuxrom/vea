@@ -330,7 +330,8 @@ const FICHIERS = { '/': ['index.html', 'text/html'], '/logo.svg': ['logo.svg', '
   '/app.js': ['app.js', 'text/javascript'], '/lecture.js': ['lecture.js', 'text/javascript'], '/theme.js': ['theme.js', 'text/javascript'] };
 const demarrage = Date.now().toString(36);
 let reponse = { version: -1 }; // dernière réponse /api/articles fabriquée
-const HOTES = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+// Hôtes acceptés dans l'en-tête Host. En conteneur derrière un proxy : HOTES_AUTORISES=vea.exemple.fr (séparés par des virgules).
+const HOTES = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, ...(process.env.HOTES_AUTORISES ?? '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean)]);
 
 const serveur = createServer(async (req, res) => {
   const envoyer = (code, type, corps, extra = {}) => {
@@ -340,7 +341,7 @@ const serveur = createServer(async (req, res) => {
   };
   try {
     // Un autre site ne doit pas pouvoir se faire passer pour cette page.
-    if (!HOTES.has(req.headers.host)) return envoyer(403, 'text/plain', 'Hôte refusé');
+    if (!HOTES.has(req.headers.host?.toLowerCase())) return envoyer(403, 'text/plain', 'Hôte refusé');
     const { pathname: chemin, searchParams } = new URL(req.url, ADRESSE);
     if (req.method === 'POST' && chemin === '/api/actualiser') { actualiser(); return envoyer(202, 'application/json', '{}'); }
     if (req.method === 'PUT' && chemin === '/api/perso') {
@@ -394,7 +395,7 @@ serveur.on('error', async e => {
   console.error(`Le port ${PORT} est occupé par un autre programme. Choisissez-en un autre avec la variable PORT.`);
   process.exit(1);
 });
-serveur.listen(PORT, '127.0.0.1', () => {
+serveur.listen(PORT, process.env.HOTE || '127.0.0.1', () => {
   console.log(`Ve'a est ouvert sur ${ADRESSE}\nLaissez cette fenêtre ouverte. Fermez-la pour arrêter.\n`);
   actualiser();
   setInterval(actualiser, INTERVALLE);

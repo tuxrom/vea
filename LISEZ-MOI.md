@@ -67,3 +67,7 @@ Le gouvernement de la Polynésie française, le haut-commissariat, l'ISPF et le 
 Ve’a lit des adresses données par les flux. Il refuse donc les ports autres que 80 et 443 et les adresses du réseau local (127.x, 10.x, 192.168.x, 169.254.x…), y compris après une redirection. Pour lever cette règle sur un réseau interne de confiance : variable `VEA_RESEAU_PRIVE=1`.
 
 Tests : `node --test test/`
+
+## En conteneur
+
+`Dockerfile` fourni. Variables : `PORT` (4180), `HOTE` (adresse d'écoute, 0.0.0.0 dans l'image), `HOTES_AUTORISES` (noms de domaine acceptés derrière un proxy, séparés par des virgules). Monter `/app/donnees` pour garder favoris et archive. Ve’a n'a pas d'authentification : à placer derrière un proxy qui en ajoute une si l'adresse est publique, car favoris et mots suivis sont communs à tous les visiteurs.
