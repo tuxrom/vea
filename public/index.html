@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ve’a</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-chercher" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-actualiser" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 0-14.3-4.200L4 9M4 4v5h5M4 12.500a8 8 0 0 0 14.3 4.200L20 15M20 20v-5h-5"/></symbol>
+  <symbol id="i-sources" viewBox="0 0 24 24"><path d="M4 7h9M18.5 7H20M4 17h1.500M11 17h9"/><circle cx="15.7" cy="7" r="2.6"/><circle cx="8.3" cy="17" r="2.6"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v3M12 18.500v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1"/></symbol>
+  <symbol id="i-lune" viewBox="0 0 24 24"><path d="M20 14.200A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.200Z"/></symbol>
+  <symbol id="i-garder" viewBox="0 0 24 24"><path d="M6 3.500h12v17l-6-4.5-6 4.500z"/></symbol>
+  <symbol id="i-lu" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.500L16 7.500M12 16l1 1 8.5-9.5"/></symbol>
+  <symbol id="i-fermer" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-avant" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+  <symbol id="i-apres" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-sortir" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-9 9M17 14.500V19H5V7h4.5"/></symbol>
+</svg>
+
+<header class="entete">
+  <div class="bande">
+    <h1 class="marque" title="ve’a : messager, journal (tahitien)">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path class="voile" d="M22.5 33C13.5 27.5 9 18 10.5 7.5C14.5 14.5 19 18 23.5 18.5C29.5 18 34.5 14 39 7.5C38.5 18.5 32.5 28 22.5 33Z"/><path class="coque" d="M6 34.5C16 38.5 32 38.5 42 33.5C38 42 11 43.5 6 34.5Z"/></svg>
+      Ve’a
+    </h1>
+    <nav id="vues" class="vues" aria-label="Rubriques"></nav>
+    <label class="recherche">
+      <svg class="i" aria-hidden="true"><use href="#i-chercher"/></svg>
+      <input id="recherche" type="search" placeholder="Rechercher" aria-label="Rechercher dans les articles" aria-keyshortcuts="/" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="commandes">
+      <button id="actualiser" class="commande"><svg class="i" aria-hidden="true"><use href="#i-actualiser"/></svg><span id="heure"></span></button>
+      <button id="ouvrir-sources" class="commande"><svg class="i" aria-hidden="true"><use href="#i-sources"/></svg><span class="libelle">Sources</span><span id="pannes" class="pastille" hidden></span></button>
+      <button id="theme" class="commande"><svg class="i soleil" aria-hidden="true"><use href="#i-soleil"/></svg><svg class="i lune" aria-hidden="true"><use href="#i-lune"/></svg></button>
+    </div>
+    <div class="progression" aria-hidden="true"></div>
+  </div>
+  <div class="filtres" id="filtres">
+    <div class="bascule" role="group" aria-label="Type de sources">
+      <button data-presse="non">Officiel</button><button data-presse="oui">Officiel + presse</button>
+    </div>
+    <div id="themes" class="themes" role="group" aria-label="Thèmes"></div>
+    <button id="effacer" class="lien" hidden>Effacer les filtres</button>
+    <label class="interrupteur"><input id="non-lus" type="checkbox" role="switch"><span></span>Non lus</label>
+  </div>
+</header>
+<main id="colonnes" class="colonnes"></main>
+
+<dialog id="lecteur" class="lecteur" aria-labelledby="l-titre">
+  <div class="outils">
+    <button id="l-fermer" class="outil" aria-label="Fermer" title="Fermer (Échap)"><svg class="i" aria-hidden="true"><use href="#i-fermer"/></svg></button>
+    <span class="paire">
+      <button id="l-avant" class="outil" aria-label="Article précédent" title="Article précédent (flèche gauche)"><svg class="i" aria-hidden="true"><use href="#i-avant"/></svg></button>
+      <span id="l-position"></span>
+      <button id="l-apres" class="outil" aria-label="Article suivant" title="Article suivant (flèche droite)"><svg class="i" aria-hidden="true"><use href="#i-apres"/></svg></button>
+    </span>
+    <span class="espace"></span>
+    <span class="paire">
+      <button id="l-moins" class="outil" aria-label="Réduire le texte" title="Réduire le texte"><small>A</small></button>
+      <button id="l-plus" class="outil" aria-label="Agrandir le texte" title="Agrandir le texte">A</button>
+    </span>
+    <button id="l-garder" class="outil"><svg class="i" aria-hidden="true"><use href="#i-garder"/></svg></button>
+    <a id="l-original" class="bouton principal" target="_blank" rel="noopener noreferrer">Voir sur le site<svg class="i" aria-hidden="true"><use href="#i-sortir"/></svg></a>
+    <div id="l-avance" class="avance" aria-hidden="true"></div>
+  </div>
+  <article id="l-article" tabindex="-1">
+    <p id="l-meta" class="meta"></p>
+    <h2 id="l-titre"></h2>
+    <p id="l-date" class="l-date"></p>
+    <div id="l-corps" class="corps"></div>
+  </article>
+</dialog>
+
+<dialog id="sources" class="sources" aria-labelledby="titre-sources">
+  <div class="tete"><h2 id="titre-sources">Sources</h2><button id="fermer-sources" class="bouton">Fermer</button></div>
+  <p class="aide">Décochez une source pour la masquer.</p>
+  <div id="liste-sources"></div>
+</dialog>
+<div id="annonce" class="annonce" role="status" hidden><span></span><button></button></div>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
