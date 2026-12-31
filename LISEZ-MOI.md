@@ -10,6 +10,17 @@ Double-cliquez sur `Lancer Vea.cmd`. La page s'ouvre sur http://localhost:4180. 
 
 Seul prérequis : Node.js 22.19 ou plus récent. Rien d'autre à installer.
 
+## Installer comme une application
+
+Ve’a s'installe sur ordinateur et sur téléphone, avec son icône et sa propre fenêtre :
+
+- **Edge, Chrome, Android** : bouton « Installer » (flèche vers le bas) en haut de la page, ou menu du navigateur.
+- **iPhone, iPad** : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».
+
+L'adresse doit être en `https`, ou `localhost` sur votre poste. Dans ce dernier cas, la fenêtre noire doit rester ouverte pour recevoir les nouveautés.
+
+**Hors connexion**, Ve’a montre la dernière liste reçue et les 40 derniers articles ouverts. Les images peuvent manquer, et on ne peut rien enregistrer. La liste redevient à jour dès le retour du réseau.
+
 ## Utiliser
 
 - **Lire un article** : cliquez sur son titre, il s'ouvre en entier dans Ve’a. Flèches gauche et droite pour passer d'un article à l'autre, Échap pour fermer. Ctrl + clic ouvre directement le site d'origine.
@@ -27,7 +38,7 @@ Seul prérequis : Node.js 22.19 ou plus récent. Rien d'autre à installer.
 
 Actualisation toutes les 10 minutes tant que Ve’a tourne.
 
-Pour que les articles s'ouvrent vite, Ve’a lit d'avance ceux qui sont à l'écran, celui que vous survolez et les voisins de celui que vous lisez. Ces pages restent une heure en mémoire, jamais sur le disque.
+Pour que les articles s'ouvrent vite, Ve’a lit d'avance ceux qui sont à l'écran, celui que vous survolez et les voisins de celui que vous lisez. Le serveur garde ces pages une heure en mémoire, jamais sur le disque. Seuls les articles que vous ouvrez sont gardés dans votre navigateur, pour la lecture hors connexion ; effacer les données du site les supprime.
 
 ## Texte complet : les limites
 

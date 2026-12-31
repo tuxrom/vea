@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ve’a</title>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone-apple.png">
+<meta name="theme-color" content="#0c4a51">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -12,6 +15,7 @@
 <svg hidden>
   <symbol id="i-chercher" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
   <symbol id="i-actualiser" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 0-14.3-4.200L4 9M4 4v5h5M4 12.500a8 8 0 0 0 14.3 4.200L20 15M20 20v-5h-5"/></symbol>
+  <symbol id="i-installer" viewBox="0 0 24 24"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M4.500 16v3.500h15V16"/></symbol>
   <symbol id="i-sources" viewBox="0 0 24 24"><path d="M4 7h9M18.5 7H20M4 17h1.500M11 17h9"/><circle cx="15.7" cy="7" r="2.6"/><circle cx="8.3" cy="17" r="2.6"/></symbol>
   <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v3M12 18.500v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1"/></symbol>
   <symbol id="i-lune" viewBox="0 0 24 24"><path d="M20 14.200A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.200Z"/></symbol>
@@ -37,6 +41,7 @@
     </label>
     <div class="commandes">
       <button id="actualiser" class="commande"><svg class="i" aria-hidden="true"><use href="#i-actualiser"/></svg><span id="heure"></span></button>
+      <button id="installer" class="commande" title="Installer Ve’a sur cet appareil" aria-label="Installer Ve’a sur cet appareil" hidden><svg class="i" aria-hidden="true"><use href="#i-installer"/></svg><span class="libelle">Installer</span></button>
       <button id="ouvrir-sources" class="commande"><svg class="i" aria-hidden="true"><use href="#i-sources"/></svg><span class="libelle">Sources</span><span id="pannes" class="pastille" hidden></span></button>
       <button id="theme" class="commande"><svg class="i soleil" aria-hidden="true"><use href="#i-soleil"/></svg><svg class="i lune" aria-hidden="true"><use href="#i-lune"/></svg></button>
     </div>

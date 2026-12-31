@@ -104,7 +104,7 @@ async function modifierPerso(corps) {
     const r = await fetch('/api/perso', { method: 'PUT', body: JSON.stringify(corps) });
     if (!r.ok) throw new Error(r.status);
     donnees.perso = await r.json();
-  } catch { annoncer('Modification non enregistrée. Ve’a est-il lancé ?'); return false; }
+  } catch { annoncer(surCePoste ? 'Modification non enregistrée. Ve’a est-il lancé ?' : 'Modification non enregistrée : pas de connexion.'); return false; }
   preparerMots();
   dessiner();
   if (ouvert) dessinerGarder();
@@ -294,7 +294,7 @@ const vueActive = () => etroit.matches && reglages.vue === 'toutes' ? 'internati
 
 function dessinerEnTete(vue, choisis, base) {
   const neufs = choisis.filter(estNouveau);
-  const pastille = (n, quoi = 'nouveau') => n ? el('span', { className: 'pastille', title: pluriel(n, quoi) }, n > 99 ? '99+' : String(n)) : null;
+  const pastille = n => n ? el('span', { className: 'pastille', title: n > 1 ? `${n} nouveaux` : '1 nouveau' }, n > 99 ? '99+' : String(n)) : null;
   const nbFav = donnees.perso.favoris.length;
   boutons($('#vues'), [['toutes', 'Tout'],
     ...[...rubriques].map(([id, nom]) => [id, nom, pastille(neufs.filter(a => a.rubrique === id).length)]),
@@ -482,8 +482,9 @@ function dessinerEtat() {
   const pannes = donnees.sources.filter(s => s.ok === false).length, b = $('#actualiser');
   document.body.classList.toggle('en-cours', donnees.enCours);
   b.disabled = donnees.enCours;
-  $('#heure').textContent = donnees.maj ? fHeure.format(donnees.maj) : '';
-  b.title = b.ariaLabel = donnees.enCours ? 'Actualisation en cours' : `Actualiser (mis à jour à ${fHeure.format(donnees.maj)})`;
+  document.body.classList.toggle('hors-ligne', horsLigne);
+  $('#heure').textContent = donnees.maj ? `${horsLigne && !surCePoste ? 'Hors ligne · ' : ''}${fHeure.format(donnees.maj)}` : '';
+  b.title = b.ariaLabel = horsLigne ? `Réessayer (articles du ${fCourt.format(donnees.maj)} à ${fHeure.format(donnees.maj)})` : donnees.enCours ? 'Actualisation en cours' : `Actualiser (mis à jour à ${fHeure.format(donnees.maj)})`;
   $('#pannes').hidden = !pannes;
   $('#pannes').textContent = pannes;
   $('#ouvrir-sources').title = $('#ouvrir-sources').ariaLabel = pannes ? `Sources, ${pannes} en panne` : 'Sources';
@@ -508,6 +509,7 @@ function dessinerTheme() {
   const b = $('#theme');
   b.dataset.mode = mode;
   b.title = b.ariaLabel = mode === 'sombre' ? 'Passer en thème clair' : 'Passer en thème sombre';
+  $('meta[name=theme-color]').content = mode === 'sombre' ? '#0d3338' : '#0c4a51'; // barre de titre de l'application installée
 }
 $('#theme').onclick = () => {
   const choix = $('#theme').dataset.mode === 'sombre' ? 'clair' : 'sombre';
@@ -518,12 +520,28 @@ $('#theme').onclick = () => {
 sombre.addEventListener('change', dessinerTheme);
 dessinerTheme();
 
+// ---- hors connexion : le service worker fournit alors la dernière copie des articles
+const surCePoste = ['localhost', '127.0.0.1'].includes(location.hostname);
+let horsLigne = false;
+function passerHorsLigne() {
+  if (donnees) {
+    donnees.enCours = false;
+    if (!horsLigne) annoncer(surCePoste ? 'Ve’a est arrêté. Relancez « Lancer Vea ».' : `Pas de connexion : articles du ${fCourt.format(donnees.maj)} à ${fHeure.format(donnees.maj)}.`,
+      { duree: surCePoste ? 0 : 6000, sujet: 'arret' });
+    horsLigne = true;
+    dessinerEtat();
+  } else annoncer(surCePoste ? 'Ve’a est arrêté. Relancez « Lancer Vea ».' : 'Pas de connexion. Réessai automatique dans une minute.', { duree: 0, sujet: 'arret' });
+}
+
 async function charger() {
   clearTimeout(relance);
   try {
     const r = await fetch('/api/articles');
     if (!r.ok) throw new Error(r.status);
+    const copie = r.headers.has('X-Vea-Copie');
+    if (copie && donnees) throw new Error('hors connexion'); // ce qui est affiché est au moins aussi récent
     const neuves = await r.json();
+    if (copie) neuves.enCours = false;
     const change = !donnees || neuves.maj !== donnees.maj || neuves.enCours !== donnees.enCours || neuves.articles.length !== donnees.articles.length;
     const connus = donnees && new Set(donnees.articles.map(a => a.cle));
     donnees = neuves;
@@ -532,7 +550,7 @@ async function charger() {
     rubriques = new Map(donnees.rubriques);
     preparerFormats(donnees.fuseau);
     preparerMots();
-    taire('arret');
+    if (!copie) { horsLigne = false; taire('arret'); }
     if (change && !lecteur.open) {
       // Ne pas déplacer la liste sous les yeux de quelqu'un qui la parcourt : on propose les nouveautés.
       const parcourt = [...$('#colonnes').children].some(c => c.scrollTop > 40);
@@ -541,17 +559,18 @@ async function charger() {
       else if (n) annoncer(n > 1 ? `${n} nouveaux articles` : '1 nouvel article', { action: 'Afficher', faire: () => dessiner({ haut: true }), duree: 0 });
     }
     if (change && $('#sources').open) dessinerSources();
-    dessinerEtat();
+    if (copie) passerHorsLigne(); else dessinerEtat();
   } catch (e) {
-    console.error(e);
+    console.warn(e);
     document.body.classList.remove('en-cours');
-    annoncer('Ve’a est arrêté. Relancez « Lancer Vea ».', { duree: 0, sujet: 'arret' });
+    passerHorsLigne();
     $('#actualiser').disabled = false;
   }
   relance = setTimeout(charger, donnees?.enCours ? 1500 : 60_000);
 }
 
 $('#actualiser').onclick = async () => {
+  horsLigne = false; // si la panne dure, on le redit
   await fetch('/api/actualiser', { method: 'POST' }).catch(() => {}); // charger() affiche la panne éventuelle
   charger();
 };
@@ -576,5 +595,26 @@ $('#ouvrir-sources').onclick = () => { if (donnees) { dessinerSources(); $('#sou
 $('#fermer-sources').onclick = () => $('#sources').close();
 etroit.addEventListener('change', () => dessiner());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) charger(); });
+addEventListener('online', () => charger());
+
+// ---- installation
+let invitation = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitation = e; $('#installer').hidden = false; });
+addEventListener('appinstalled', () => { $('#installer').hidden = true; });
+$('#installer').onclick = async () => {
+  if (!invitation) return;
+  invitation.prompt();
+  await invitation.userChoice;
+  invitation = null; // une invitation ne sert qu'une fois ; le navigateur en redonnera une s'il y a lieu
+  $('#installer').hidden = true;
+};
+navigator.serviceWorker?.register('/sw.js').catch(e => console.warn('Lecture hors connexion indisponible :', e.message));
+
+// Raccourcis de l'application installée : /?vue=local
+const vueDemandee = new URLSearchParams(location.search).get('vue');
+if (vueDemandee) {
+  if (['toutes', 'international', 'national', 'local', 'suivis', 'favoris'].includes(vueDemandee)) reglages.vue = vueDemandee;
+  history.replaceState(null, '', '/');
+}
 addEventListener('pagehide', () => ecrireStock('vea.visite', Date.now()));
 charger();

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Ve’a, veille d’actualité",
+  "short_name": "Ve’a",
+  "description": "L’actualité officielle de la Polynésie française, de la France et du monde, de la plus récente à la plus ancienne.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c4a51",
+  "theme_color": "#0c4a51",
+  "categories": ["news"],
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-masquable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Polynésie française", "url": "/?vue=local" },
+    { "name": "Mots suivis", "url": "/?vue=suivis" },
+    { "name": "Enregistrés", "url": "/?vue=favoris" }
+  ]
+}
