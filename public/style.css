@@ -52,6 +52,7 @@ button { cursor: pointer; }
 .commande:hover { background: rgb(255 255 255 / .14); }
 .commande:disabled { cursor: default; background: none; }
 #theme[data-mode=clair] .lune, #theme[data-mode=sombre] .soleil { display: none; }
+.hors-ligne #actualiser { color: var(--ambre); }
 .en-cours #actualiser .i { animation: tourner 1s linear infinite; }
 .progression { position: absolute; inset: auto 0 0; height: 2px; overflow: hidden; opacity: 0; transition: opacity .3s; }
 .progression::before { content: ""; display: block; width: 30%; height: 100%; background: var(--ambre); }

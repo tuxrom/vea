@@ -330,7 +330,9 @@ async function corpsJson(req) {
 }
 
 const FICHIERS = { '/': ['index.html', 'text/html'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/style.css': ['style.css', 'text/css'],
-  '/app.js': ['app.js', 'text/javascript'], '/lecture.js': ['lecture.js', 'text/javascript'], '/theme.js': ['theme.js', 'text/javascript'] };
+  '/app.js': ['app.js', 'text/javascript'], '/lecture.js': ['lecture.js', 'text/javascript'], '/theme.js': ['theme.js', 'text/javascript'],
+  '/sw.js': ['sw.js', 'text/javascript'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
+  ...Object.fromEntries(['icone-192.png', 'icone-512.png', 'icone-masquable.png', 'icone-apple.png'].map(f => [`/${f}`, [f, 'image/png']])) };
 const demarrage = Date.now().toString(36);
 let reponse = { version: -1 }; // dernière réponse /api/articles fabriquée
 // Hôtes acceptés dans l'en-tête Host. En conteneur derrière un proxy : HOTES_AUTORISES=vea.exemple.fr (séparés par des virgules).
@@ -338,8 +340,8 @@ const HOTES = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, ...(process.env
 
 const serveur = createServer(async (req, res) => {
   const envoyer = (code, type, corps, extra = {}) => {
-    res.writeHead(code, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', ...extra, 'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https:; base-uri 'none'; frame-ancestors 'self'", 'Referrer-Policy': 'no-referrer' });
+    res.writeHead(code, { 'Content-Type': type === 'image/png' ? type : `${type}; charset=utf-8`, 'Cache-Control': 'no-store', ...extra, 'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'self'", 'Referrer-Policy': 'no-referrer' });
     res.end(corps);
   };
   try {
